@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'advanta_sms' => [
+        'base_url' => env('ADVANTA_SMS_BASE_URL', 'https://quicksms.advantasms.com/api/services'),
+        'partner_id' => env('ADVANTA_SMS_PARTNER_ID'),
+        'api_key' => env('ADVANTA_SMS_API_KEY'),
+        'shortcode' => env('ADVANTA_SMS_SHORTCODE'),
+        'timeout' => (int) env('ADVANTA_SMS_TIMEOUT', 15),
+    ],
+
 ];
