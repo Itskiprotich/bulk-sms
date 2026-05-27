@@ -25,7 +25,8 @@ class BulkSmsControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertSeeText('Bulk SMS Console')
-            ->assertSeeText('Advanta send form');
+            ->assertSeeText('Advanta send form')
+            ->assertSeeText('ACME');
     }
 
     public function test_it_sends_a_single_recipient_message(): void
@@ -45,7 +46,6 @@ class BulkSmsControllerTest extends TestCase
         ]);
 
         $response = $this->followingRedirects()->post(route('sms.send'), [
-            'shortcode' => 'ACME',
             'recipients' => '254712345678',
             'message' => 'A test SMS',
             'scheduled_for' => '2026-06-01T08:30',
@@ -96,7 +96,6 @@ class BulkSmsControllerTest extends TestCase
         ]);
 
         $response = $this->followingRedirects()->post(route('sms.send'), [
-            'shortcode' => 'ACME',
             'recipients' => "0712345678\n254711123456",
             'message' => 'Bulk test SMS',
         ]);
@@ -125,7 +124,6 @@ class BulkSmsControllerTest extends TestCase
     public function test_it_rejects_scheduled_bulk_messages(): void
     {
         $response = $this->post(route('sms.send'), [
-            'shortcode' => 'ACME',
             'recipients' => "0712345678\n254711123456",
             'message' => 'Bulk test SMS',
             'scheduled_for' => '2026-06-01T08:30',

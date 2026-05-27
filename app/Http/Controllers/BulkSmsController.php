@@ -30,7 +30,6 @@ class BulkSmsController extends Controller
             $delivery = $this->smsService->send(
                 recipients: $request->validated('recipient_list'),
                 message: $request->validated('message'),
-                shortcode: $request->validated('shortcode'),
                 scheduledFor: $request->date('scheduled_for'),
             );
         } catch (AdvantaSmsException $exception) {

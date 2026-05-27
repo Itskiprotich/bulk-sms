@@ -17,6 +17,7 @@ class AdvantaSmsService
         return collect([
             'ADVANTA_SMS_PARTNER_ID' => config('services.advanta_sms.partner_id'),
             'ADVANTA_SMS_API_KEY' => config('services.advanta_sms.api_key'),
+            'ADVANTA_SMS_SHORTCODE' => config('services.advanta_sms.shortcode'),
         ])
             ->filter(fn (mixed $value): bool => blank($value))
             ->keys()
@@ -24,13 +25,11 @@ class AdvantaSmsService
             ->all();
     }
 
-    public function send(array $recipients, string $message, string $shortcode, ?CarbonInterface $scheduledFor = null): array
+    public function send(array $recipients, string $message, ?CarbonInterface $scheduledFor = null): array
     {
         $this->ensureConfigured();
 
-        if (blank($shortcode)) {
-            throw new AdvantaSmsException('Provide a sender ID or shortcode before sending a message.');
-        }
+        $shortcode = (string) config('services.advanta_sms.shortcode');
 
         return count($recipients) === 1
             ? $this->sendSingle($recipients[0], $message, $shortcode, $scheduledFor)

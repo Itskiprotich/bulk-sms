@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ config('app.name', 'Bulk SMS') }}</title>
+        <title>Bulk SMS | Advanta QuickSMS</title>
 
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -17,6 +17,27 @@
         @endphp
 
         <main class="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-8 px-6 py-8 lg:px-8 lg:py-12">
+            <nav class="flex flex-wrap items-center gap-3">
+                <a
+                    @class([
+                        'secondary-chip',
+                        'is-active' => request()->routeIs('sms.*'),
+                    ])
+                    href="{{ route('sms.dashboard') }}"
+                >
+                    Advanta QuickSMS
+                </a>
+                <a
+                    @class([
+                        'secondary-chip',
+                        'is-active' => request()->routeIs('africastalking.*'),
+                    ])
+                    href="{{ route('africastalking.dashboard') }}"
+                >
+                    Africa&apos;s Talking
+                </a>
+            </nav>
+
             <div class="grid items-start gap-8 lg:grid-cols-[1.05fr_0.95fr]">
                 <section class="space-y-6">
                     <div class="glass-panel overflow-hidden p-8 lg:p-10">
@@ -31,12 +52,13 @@
                             <div class="space-y-4">
                                 <p class="text-sm font-semibold uppercase tracking-[0.25em] text-slate-500">Bulk SMS Console</p>
                                 <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-                                    Send transactional and campaign messages from the app with the documented Advanta API.
+                                    Send transactional and campaign messages through Advanta using the sender ID stored in
+                                    your environment.
                                 </h1>
                                 <p class="max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
-                                    This dashboard uses Advanta&rsquo;s published <code>sendsms/</code> and <code>sendbulk/</code>
-                                    endpoints, keeps API keys in Laravel config, and gives you a readable delivery summary
-                                    after every request.
+                                    This screen uses Advanta&rsquo;s published <code>sendsms/</code> and <code>sendbulk/</code>
+                                    endpoints, pulls the shortcode from <code>ADVANTA_SMS_SHORTCODE</code>, and shows the
+                                    provider response after every request.
                                 </p>
                             </div>
 
@@ -50,8 +72,8 @@
                                     <p class="metric-label">scheduled recipient supported by the form</p>
                                 </article>
                                 <article class="metric-card">
-                                    <p class="metric-number">JSON</p>
-                                    <p class="metric-label">response details shown after every send</p>
+                                    <p class="metric-number">ENV</p>
+                                    <p class="metric-label">sender ID is read from the app configuration</p>
                                 </article>
                             </div>
                         </div>
@@ -62,10 +84,10 @@
                             <p class="panel-kicker">API Rules</p>
                             <ul class="space-y-3 text-sm leading-6 text-slate-600">
                                 <li>Enter one number per line, or separate recipients with commas or semicolons.</li>
-                                <li>The form accepts local Kenyan numbers like <code>0712345678</code> and international
-                                    format like <code>254712345678</code>.</li>
                                 <li>Scheduling is enabled only for single-recipient sends because Advanta documents
                                     <code>timeToSend</code> on <code>sendsms/</code>.</li>
+                                <li>The sender ID is not submitted from the browser. It comes from
+                                    <code>ADVANTA_SMS_SHORTCODE</code>.</li>
                             </ul>
                         </article>
 
@@ -84,7 +106,7 @@
                                 <div class="status-panel status-panel-success mt-4">
                                     <p class="font-semibold text-slate-950">Advanta credentials detected</p>
                                     <p class="mt-2 text-sm leading-6 text-slate-700">
-                                        You can send immediately with the configured partner ID and API key.
+                                        Your configured sender ID is <strong>{{ $defaultShortcode }}</strong>.
                                     </p>
                                 </div>
                             @endif
@@ -123,16 +145,11 @@
                         @csrf
 
                         <div>
-                            <label class="field-label" for="shortcode">Sender ID / shortcode</label>
-                            <input
-                                class="field-input"
-                                id="shortcode"
-                                name="shortcode"
-                                type="text"
-                                value="{{ old('shortcode', $defaultShortcode) }}"
-                                placeholder="ADVANTA"
-                                required
-                            >
+                            <span class="field-label">Configured sender ID</span>
+                            <div class="field-input flex items-center justify-between gap-3" aria-disabled="true">
+                                <span>{{ $defaultShortcode ?: 'Set ADVANTA_SMS_SHORTCODE in .env' }}</span>
+                                <span class="secondary-chip">from .env</span>
+                            </div>
                         </div>
 
                         <div>
@@ -144,6 +161,8 @@
                                 rows="6"
                                 placeholder="0712345678&#10;254712345679"
                                 data-recipient-input
+                                data-single-hint="Single-recipient sends can include an optional schedule time."
+                                data-bulk-hint="Bulk sends use Advanta's sendbulk endpoint. Scheduling is documented only for single-recipient sends."
                                 required
                             >{{ old('recipients') }}</textarea>
                             <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500">

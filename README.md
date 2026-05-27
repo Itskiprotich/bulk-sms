@@ -1,18 +1,28 @@
 # Bulk SMS Dashboard
 
-A Laravel 13 app for sending single-recipient and bulk SMS messages through the official Advanta QuickSMS API.
+A Laravel 13 app for sending SMS through two providers:
 
-## What It Does
+- Advanta QuickSMS
+- Africa's Talking
 
-- Sends one message through Advanta's documented `sendsms/` endpoint.
-- Sends up to 20 recipients in one request through the documented `sendbulk/` endpoint.
-- Supports optional scheduling for single-recipient sends with `timeToSend`.
-- Shows a delivery summary and raw provider response after each request.
+Each provider has its own controller, request validation, configuration block, and dashboard.
 
-## Advanta API Reference
+## Provider Support
+
+### Advanta QuickSMS
 
 - Official guide: [https://www.advantasms.com/bulksms-api](https://www.advantasms.com/bulksms-api)
-- Base API URL used by default: `https://quicksms.advantasms.com/api/services`
+- Uses `sendsms/` for single-recipient sends.
+- Uses `sendbulk/` for multi-recipient sends.
+- Supports optional scheduling on single-recipient sends with `timeToSend`.
+- Reads the configured sender ID from `ADVANTA_SMS_SHORTCODE`.
+
+### Africa's Talking
+
+- Official bulk guide: [https://developers.africastalking.com/docs/sms/sending/bulk](https://developers.africastalking.com/docs/sms/sending/bulk)
+- Uses the documented `/version1/messaging` SMS endpoint.
+- Sends recipients as a comma-separated `to` value with `username`, `message`, optional `enqueue`, and sender ID from config.
+- Reads the configured sender ID from `AFRICASTALKING_SENDER_ID`.
 
 ## Environment Setup
 
@@ -24,7 +34,18 @@ ADVANTA_SMS_PARTNER_ID=your_partner_id
 ADVANTA_SMS_API_KEY=your_api_key
 ADVANTA_SMS_SHORTCODE=your_sender_id
 ADVANTA_SMS_TIMEOUT=15
+
+AFRICASTALKING_BASE_URL=
+AFRICASTALKING_USERNAME=your_username
+AFRICASTALKING_API_KEY=your_api_key
+AFRICASTALKING_SENDER_ID=your_sender_id
+AFRICASTALKING_TIMEOUT=15
 ```
+
+If `AFRICASTALKING_BASE_URL` is left blank, the app uses:
+
+- `https://api.africastalking.com/version1` for production usernames
+- `https://api.sandbox.africastalking.com/version1` when `AFRICASTALKING_USERNAME=sandbox`
 
 ## Local Development
 
@@ -37,7 +58,7 @@ npm run build
 php artisan serve
 ```
 
-Open `http://127.0.0.1:8000`.
+Open `http://127.0.0.1:8000` for Advanta and `http://127.0.0.1:8000/africastalking` for Africa's Talking.
 
 ## Testing
 
@@ -45,4 +66,4 @@ Open `http://127.0.0.1:8000`.
 php artisan test
 ```
 
-The feature tests fake Advanta's HTTP endpoints, so they do not send real SMS traffic.
+The feature tests fake both providers' HTTP endpoints, so they do not send real SMS traffic.

@@ -16,7 +16,6 @@ class SendBulkSmsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'shortcode' => ['required', 'string', 'max:20'],
             'message' => ['required', 'string'],
             'recipients' => ['required', 'string'],
             'recipient_list' => ['required', 'array', 'min:1', 'max:'.AdvantaSmsService::BULK_LIMIT],
@@ -53,7 +52,6 @@ class SendBulkSmsRequest extends FormRequest
             ->all();
 
         $this->merge([
-            'shortcode' => trim($this->string('shortcode')->toString()),
             'message' => trim($this->string('message')->toString()),
             'recipient_list' => $recipientList,
         ]);

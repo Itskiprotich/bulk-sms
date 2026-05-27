@@ -43,4 +43,12 @@ return [
         'timeout' => (int) env('ADVANTA_SMS_TIMEOUT', 15),
     ],
 
+    'africastalking' => [
+        'base_url' => env('AFRICASTALKING_BASE_URL'),
+        'username' => env('AFRICASTALKING_USERNAME'),
+        'api_key' => env('AFRICASTALKING_API_KEY'),
+        'sender_id' => env('AFRICASTALKING_SENDER_ID'),
+        'timeout' => (int) env('AFRICASTALKING_TIMEOUT', 15),
+    ],
+
 ];

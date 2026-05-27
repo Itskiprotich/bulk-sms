@@ -3,7 +3,7 @@ const recipientCount = document.querySelector('[data-recipient-count]');
 const scheduleHint = document.querySelector('[data-schedule-hint]');
 const sendMode = document.querySelector('[data-send-mode]');
 
-if (recipientField && recipientCount && scheduleHint && sendMode) {
+if (recipientField && recipientCount) {
     const parseRecipients = (rawValue) =>
         rawValue
             .split(/[\n,;]+/)
@@ -14,13 +14,22 @@ if (recipientField && recipientCount && scheduleHint && sendMode) {
         const recipients = parseRecipients(recipientField.value);
         const total = recipients.length;
         const isBulk = total > 1;
+        const singleHint =
+            recipientField.dataset.singleHint || 'Single-recipient sends can include an optional schedule time.';
+        const bulkHint =
+            recipientField.dataset.bulkHint ||
+            "Bulk sends use Advanta's sendbulk endpoint. Scheduling is documented only for single-recipient sends.";
 
         recipientCount.textContent =
             total === 0 ? 'No recipients yet' : `${total} recipient${total === 1 ? '' : 's'} ready`;
-        scheduleHint.textContent = isBulk
-            ? 'Bulk sends use Advanta\'s sendbulk endpoint. Scheduling is documented only for single-recipient sends.'
-            : 'Single-recipient sends can include an optional schedule time.';
-        sendMode.textContent = isBulk ? 'Bulk send' : 'Single recipient';
+
+        if (scheduleHint) {
+            scheduleHint.textContent = isBulk ? bulkHint : singleHint;
+        }
+
+        if (sendMode) {
+            sendMode.textContent = isBulk ? 'Bulk send' : 'Single recipient';
+        }
     };
 
     renderRecipientState();
